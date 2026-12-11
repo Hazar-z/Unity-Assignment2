@@ -92,7 +92,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::PunchHitbox
   damage: 25
-  targetTag: Enemy
+  targetTag: Player
 --- !u!1 &4171675407662021609
 GameObject:
   m_ObjectHideFlags: 0
@@ -224,7 +224,7 @@ BoxCollider2D:
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 4171675407662021609}
-  m_Enabled: 0
+  m_Enabled: 1
   serializedVersion: 3
   m_Density: 1
   m_Material: {fileID: 0}
@@ -301,9 +301,17 @@ MonoBehaviour:
   moveSpeed: 3
   stoppingDistance: 0.8
   spriteFacesLeftByDefault: 1
+  baseScale: 1.5
+  spawnPoint: {fileID: 0}
   attackCooldown: 1.2
   attackHitbox: {fileID: 1544603732088450087}
   attackActiveDuration: 0.5
+  randomizeTypeOnStart: 1
+  isStrongEnemy: 0
+  normalDamage: 30
+  strongDamage: 60
+  strongScaleMultiplier: 1.5
+  strongEnemyTint: {r: 0.35, g: 0.95, b: 0.35, a: 1}
 --- !u!114 &1518776474601377229
 MonoBehaviour:
   m_ObjectHideFlags: 0

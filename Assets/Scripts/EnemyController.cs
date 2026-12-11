@@ -9,7 +9,9 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private float stoppingDistance = 1.0f;
     [Tooltip("Check if the enemy sprite art faces LEFT when localScale.x == 1.")]
     [SerializeField] private bool spriteFacesLeftByDefault = true;
-
+    [SerializeField] private float baseScale = 1.5f;
+    [SerializeField] private Transform spawnPoint;
+    
     [Header("Combat")]
     [SerializeField] private float attackCooldown = 2f;
     [SerializeField] private Collider2D attackHitbox;
@@ -20,8 +22,14 @@ public class EnemyController : MonoBehaviour
     [SerializeField] private bool isStrongEnemy;
     [SerializeField] private int normalDamage = 30;
     [SerializeField] private int strongDamage = 60;
+    [SerializeField] private float strongScaleMultiplier = 1.5f;
     [SerializeField] private Color strongEnemyTint = new Color(0.35f, 0.95f, 0.35f, 1f);
 
+    [Header("Death Blink")]
+    [SerializeField] private float blinkDuration = 1f;
+    [SerializeField] private float blinkInterval = 0.1f;
+    [SerializeField] private bool destroyAfterBlink = true;
+    
     private Rigidbody2D rb;
     private Animator animator;
     private Health health;
@@ -52,9 +60,27 @@ public class EnemyController : MonoBehaviour
                 playerTarget = player.transform;
             }
         }
-
+        if (spawnPoint != null)
+        {
+            transform.position = spawnPoint.position;
+        }
         ConfigureEnemyType();
         ApplyHitboxDamage();
+        ApplyEnemyScale();
+    }
+
+    private float GetCurrentScale()
+    {
+        float safeBase = Mathf.Max(0.1f, baseScale);
+        float safeMultiplier = Mathf.Max(1f, strongScaleMultiplier);
+        return isStrongEnemy ? safeBase * safeMultiplier : safeBase;
+    }
+
+    private void ApplyEnemyScale()
+    {
+        float currentScale = GetCurrentScale();
+        float signX = transform.localScale.x < 0f ? -1f : 1f;
+        transform.localScale = new Vector3(signX * currentScale, currentScale, 1f);
     }
 
     private void ConfigureEnemyType()
@@ -91,18 +117,19 @@ public class EnemyController : MonoBehaviour
             return;
         }
 
+        float currentScale = GetCurrentScale();
         float deltaX = playerTarget.position.x - transform.position.x;
         float distanceX = Mathf.Abs(deltaX);
 
-        // Face toward the player
+        // Face toward the player while preserving enemy size
         if (Mathf.Abs(deltaX) > 0.05f)
         {
             bool faceRight = deltaX > 0f;
-            float xScale = spriteFacesLeftByDefault
+            float facingSign = spriteFacesLeftByDefault
                 ? (faceRight ? -1f : 1f)
                 : (faceRight ? 1f : -1f);
 
-            transform.localScale = new Vector3(xScale, 1f, 1f);
+            transform.localScale = new Vector3(facingSign * currentScale, currentScale, 1f);
         }
 
         // Chase if outside stoppingDistance; otherwise hold position and attack
@@ -176,6 +203,43 @@ public class EnemyController : MonoBehaviour
         {
             animator.SetFloat("Speed", 0f);
             animator.SetTrigger("Die");
+        }
+
+        StartCoroutine(DeathBlinkRoutine());
+    }
+
+    private IEnumerator DeathBlinkRoutine()
+    {
+        if (spriteRenderer == null)
+        {
+            if (destroyAfterBlink) Destroy(gameObject);
+            else gameObject.SetActive(false);
+            yield break;
+        }
+
+        float elapsed = 0f;
+        float interval = Mathf.Max(0.02f, blinkInterval);
+        bool visible = true;
+
+        while (elapsed < blinkDuration)
+        {
+            visible = !visible;
+            spriteRenderer.enabled = visible;
+
+            float waitTime = Mathf.Min(interval, blinkDuration - elapsed);
+            yield return new WaitForSeconds(waitTime);
+            elapsed += waitTime;
+        }
+
+        spriteRenderer.enabled = true;
+
+        if (destroyAfterBlink)
+        {
+            Destroy(gameObject);
+        }
+        else
+        {
+            gameObject.SetActive(false);
         }
     }
 }

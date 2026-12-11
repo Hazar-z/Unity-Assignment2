@@ -43,4 +43,19 @@ public class HealthBarUI : MonoBehaviour
             fillImage.fillAmount = normalized;
         }
     }
+    public void SetTargetHealth(Health newTarget)
+    {
+        if (targetHealth != null)
+        {
+            targetHealth.OnHealthChanged -= HandleHealthChanged;
+        }
+
+        targetHealth = newTarget;
+
+        if (targetHealth != null)
+        {
+            targetHealth.OnHealthChanged += HandleHealthChanged;
+            HandleHealthChanged(targetHealth.CurrentHealth, targetHealth.MaxHealth);
+        }
+    }
 }

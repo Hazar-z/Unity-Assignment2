@@ -11,6 +11,7 @@ public class PlayerController : MonoBehaviour
     [SerializeField] private Collider2D punchHitbox;
     [SerializeField] private float attackActiveDuration = 0.2f;
     [SerializeField] private float attackCooldown = 0.4f;
+    [SerializeField] private float visualScale = 1.5f;
 
     private Rigidbody2D rb;
     private Animator animator;
@@ -23,6 +24,7 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
+        transform.localScale = new Vector3(visualScale, visualScale, 1f);
 
         if (punchHitbox != null)
         {
@@ -35,7 +37,7 @@ public class PlayerController : MonoBehaviour
         IgnoreEnemyBodyCollisions();
     }
 
-    private void IgnoreEnemyBodyCollisions()
+    public void IgnoreEnemyBodyCollisions()
     {
         Collider2D[] playerColliders = GetComponents<Collider2D>();
         EnemyController[] enemies = FindObjectsByType<EnemyController>(FindObjectsSortMode.None);
@@ -72,11 +74,11 @@ public class PlayerController : MonoBehaviour
         // note to self: Sprite art faces LEFT when localScale.x == 1
         if (moveInput > 0.01f)
         {
-            transform.localScale = new Vector3(-1f, 1f, 1f); // Face right
+            transform.localScale = new Vector3(-visualScale, visualScale, 1f); // Face right
         }
         else if (moveInput < -0.01f)
         {
-            transform.localScale = new Vector3(1f, 1f, 1f);  // Face left
+            transform.localScale = new Vector3(visualScale, visualScale, 1f); // Face left
         }
 
         // Update Animator Speed parameter using absolute horizontal speed

@@ -1,12 +1,19 @@
-﻿using TMPro;
+﻿using System.Collections;
+using TMPro;
 using UnityEngine;
 using UnityEngine.UI;
 
 public class GameManager : MonoBehaviour
 {
+    [Header("Enemy Spawning")]
+    [SerializeField] private GameObject enemyPrefab;
+    [SerializeField] private Transform enemySpawnPoint;
+    [SerializeField] private float spawnDelay = 0f;
+
     [Header("Health References")]
     [SerializeField] private Health playerHealth;
     [SerializeField] private Health enemyHealth;
+    [SerializeField] private HealthBarUI enemyHealthBar;
 
     [Header("Win / Lose UI (Assign Either TMP or Legacy Text)")]
     [SerializeField] private GameObject resultContainer;
@@ -32,6 +39,42 @@ public class GameManager : MonoBehaviour
         else if (legacyResultText != null)
         {
             legacyResultText.gameObject.SetActive(false);
+        }
+    }
+
+    private void Start()
+    {
+        if (enemyHealth == null && enemyPrefab != null && enemySpawnPoint != null)
+        {
+            StartCoroutine(SpawnEnemyRoutine());
+        }
+    }
+
+    private IEnumerator SpawnEnemyRoutine()
+    {
+        if (spawnDelay > 0f)
+        {
+            yield return new WaitForSeconds(spawnDelay);
+        }
+
+        GameObject spawnedEnemy = Instantiate(enemyPrefab, enemySpawnPoint.position, Quaternion.identity);
+        Health spawnedHealth = spawnedEnemy.GetComponent<Health>();
+
+        if (spawnedHealth != null)
+        {
+            enemyHealth = spawnedHealth;
+            enemyHealth.OnDied += HandleEnemyDied;
+
+            if (enemyHealthBar != null)
+            {
+                enemyHealthBar.SetTargetHealth(spawnedHealth);
+            }
+        }
+
+        PlayerController player = FindFirstObjectByType<PlayerController>();
+        if (player != null)
+        {
+            player.IgnoreEnemyBodyCollisions();
         }
     }
 
