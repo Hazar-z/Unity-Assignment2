@@ -1,3 +1,11 @@
+
+
+https://github.com/user-attachments/assets/ce4cb73e-3b20-4df3-928d-d9b5e840df1c
+
+
+
+https://github.com/user-attachments/assets/38adc2f5-cdff-4616-8697-b0260eef08e5
+
 Unity Assignment 2:
 Submitted by: Hazar Zoabi and Shaymaa Dallasheh
 Repo link: https://github.com/Hazar-z/Unity-Assignment2.git 
