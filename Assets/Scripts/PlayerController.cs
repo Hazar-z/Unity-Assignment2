@@ -24,7 +24,7 @@ public class PlayerController : MonoBehaviour
     {
         rb = GetComponent<Rigidbody2D>();
         animator = GetComponent<Animator>();
-        transform.localScale = new Vector3(visualScale, visualScale, 1f);
+        transform.localScale = new Vector3(-visualScale, visualScale, 1f);
 
         if (punchHitbox != null)
         {
