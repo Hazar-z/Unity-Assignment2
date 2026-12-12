@@ -8,6 +8,10 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 0}
     m_Modifications:
+    - target: {fileID: 127887318460148570, guid: a92e4702fef3a674ab11e184cc30420f, type: 3}
+      propertyPath: damage
+      value: 60
+      objectReference: {fileID: 0}
     - target: {fileID: 4171675407662021609, guid: a92e4702fef3a674ab11e184cc30420f, type: 3}
       propertyPath: m_Name
       value: StrongEnemy
